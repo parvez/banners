@@ -5,6 +5,8 @@
     "moduleResolution": "NodeNext",
     "lib": ["ES2023", "DOM"],
     "types": ["node"],
+    // Vercel compiles api/ from a temporary tsconfig outside the repo, so say where the types are.
+    "typeRoots": ["./node_modules/@types"],
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true,
