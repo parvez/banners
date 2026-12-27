@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>banners: live images for your GitHub profile</title>
+<meta name="description" content="Free live images for your GitHub profile README: an animated story card and a profile view counter.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<style>
+  :root { color-scheme: dark; --ink: #f5f2ea; --dim: #a9a6b8; --yellow: #fac151; --pink: #ff6ec7; --bg: #0e0d16; --panel: #12111b; --line: #2a2838; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 28px 24px 64px; }
+  nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; font-size: 15px; }
+  nav b { font-size: 19px; letter-spacing: -0.01em; }
+  nav span { display: flex; gap: 20px; }
+  nav a { color: var(--dim); text-decoration: none; }
+  nav a:hover { color: var(--ink); }
+  .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; align-items: center; padding: 72px 0 80px; }
+  h1 { font-size: clamp(38px, 5.2vw, 56px); line-height: 1.05; margin: 0 0 18px; letter-spacing: -0.03em; text-wrap: balance; }
+  h2 { font-size: 30px; line-height: 1.15; margin: 0 0 10px; letter-spacing: -0.02em; }
+  p { color: var(--dim); margin: 0 0 14px; }
+  form { margin: 26px 0 0; }
+  form label { display: block; font-size: 15px; margin: 0 0 6px; }
+  .row { display: flex; gap: 10px; }
+  input { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: #15141f; color: var(--ink); font: inherit; }
+  button, .go { display: inline-block; padding: 12px 18px; border-radius: 12px; border: 0; background: var(--yellow); color: #1a1408; font: 600 16px/1.4 system-ui, sans-serif; text-decoration: none; white-space: nowrap; cursor: pointer; }
+  .go.pink { background: var(--pink); color: #1a0d16; }
+  .note { font-size: 14px; margin: 8px 0 0; min-height: 1.55em; }
+  .readme { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); overflow: hidden; }
+  .readme header { padding: 11px 18px; border-bottom: 1px solid var(--line); color: var(--dim); font: 14px ui-monospace, "SFMono-Regular", Menlo, monospace; }
+  .readme div { padding: 20px; }
+  .readme strong { display: block; font-size: 22px; margin: 0 0 10px; }
+  .badge { display: block; height: 22px; margin: 0 0 16px; }
+  .card { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; border-radius: 14px; background: #1a1826; transition: opacity .2s; }
+  .card.loading { opacity: .4; }
+  .tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+  .tool { display: flex; flex-direction: column; align-items: flex-start; border: 1px solid var(--line); border-radius: 22px; background: var(--panel); padding: 26px; }
+  .tool p { flex: 1; }
+  .pic { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 2 / 1; border-radius: 14px; background: #1a1826; margin: 0 0 22px; overflow: hidden; }
+  .pic .card { border-radius: 0; }
+  .pic .big { width: 62%; height: auto; }
+  footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--dim); font-size: 14px; }
+  footer a { color: var(--ink); }
+  :focus-visible { outline: 2px solid var(--yellow); outline-offset: 3px; }
+  @media (max-width: 820px) {
+    .hero { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 48px 0 56px; }
+    .tools { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 420px) { .readme div { padding: 14px; } }
+  @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <nav aria-label="Main">
+    <b>banners.sh</b>
+    <span><a href="https://gitreel.banners.sh">gitreel</a><a href="https://shields.banners.sh">shields</a><a href="https://github.com/parvez/banners">GitHub</a></span>
+  </nav>
+
+  <section class="hero">
+    <div>
+      <h1>Your GitHub profile, but alive.</h1>
+      <p>Free images for your profile README that keep themselves up to date. Paste one line and you're done: no sign-up, nothing to install.</p>
+      <form id="form">
+        <label for="user">See it with your GitHub name</label>
+        <div class="row"><input id="user" placeholder="parvez" autocomplete="off" spellcheck="false" maxlength="40"><button>Show me</button></div>
+        <p class="note" id="note" role="status"></p>
+      </form>
+    </div>
+    <div class="readme">
+      <header><span id="who">parvez</span> / README.md</header>
+      <div>
+        <strong>Hi there 👋</strong>
+        <img class="badge" src="/views/parvez?sample=1" alt="Sample view counter badge">
+        <img class="card" id="card" src="/story/parvez" width="840" height="420" alt="parvez's GitHub story">
+      </div>
+    </div>
+  </section>
+
+  <section class="tools" aria-label="What you can add">
+    <article class="tool">
+      <div class="pic"><img class="card" src="/story/parvez?chapter=languages" width="840" height="420" alt="A gitreel card showing top languages" loading="lazy"></div>
+      <h2>gitreel</h2>
+      <p>Your GitHub life as a short animated story: the day you joined, your most-starred repo, your languages, and when you code.</p>
+      <a class="go pink" href="https://gitreel.banners.sh">Make your story</a>
+    </article>
+    <article class="tool">
+      <div class="pic"><img class="big" src="/views/parvez?sample=1" alt="A shields badge reading Profile views 1,234"></div>
+      <h2>shields</h2>
+      <p>A small badge that counts your profile views. Pick the color and label, and carry over the number from your old counter.</p>
+      <a class="go" href="https://shields.banners.sh">Build your badge</a>
+    </article>
+  </section>
+
+  <footer>Open source on <a href="https://github.com/parvez/banners">GitHub</a>. Uses only public GitHub data. Not affiliated with GitHub.</footer>
+</main>
+<script>
+  (function () {
+    var LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/;
+    function $(id) { return document.getElementById(id); }
+    var card = $("card"), note = $("note"), name = "parvez";
+    $("form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var typed = $("user").value.trim().replace(/^@/, "") || "parvez";
+      if (!LOGIN.test(typed)) { note.textContent = "That isn't a valid GitHub user name."; return; }
+      name = typed;
+      var src = "/story/" + encodeURIComponent(name);
+      $("who").textContent = name;
+      card.alt = name + "'s GitHub story";
+      if (card.getAttribute("src") === src) { note.textContent = ""; return; }
+      note.textContent = "Reading @" + name + "'s public history. The first time can take 20 seconds.";
+      card.classList.add("loading");
+      card.src = src;
+    });
+    card.addEventListener("load", function () { card.classList.remove("loading"); note.textContent = ""; });
+    card.addEventListener("error", function () { card.classList.remove("loading"); note.textContent = "Couldn't load that story. Try again in a minute."; });
+  })();
+</script>
+</body>
+</html>

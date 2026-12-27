@@ -3,6 +3,7 @@
  *
  *   npm run dev            # gitreel: http://localhost:3000
  *                          # shields: http://shields.localhost:3000
+ *                          # home: http://www.localhost:3000
  *   PORT=4000 npm run dev
  *
  * Serves public/ from this folder and forwards card and data requests
@@ -24,7 +25,8 @@ const PASS = ["content-type", "cache-control", "content-security-policy", "x-con
 const server = createServer(async (req, res) => {
   const url = new URL(req.url ?? "/", "http://localhost");
   // Which site's page to show, like the host rules in vercel.json.
-  const site = (req.headers.host ?? "").startsWith("shields.") ? "shields" : "gitreel";
+  const host = req.headers.host ?? "";
+  const site = host.startsWith("shields.") ? "shields" : host.startsWith("www.") ? "home" : "gitreel";
   try {
     if (url.pathname.startsWith("/views/")) {
       const r = await handleViews(new Request(url, { method: req.method }), { counter: null, allowedUsers: null });
@@ -57,5 +59,5 @@ const server = createServer(async (req, res) => {
 });
 
 server.listen(PORT, "127.0.0.1", () => {
-  console.log(`gitreel page at http://localhost:${PORT}, shields page at http://shields.localhost:${PORT}  (cards from ${UPSTREAM})`);
+  console.log(`gitreel page at http://localhost:${PORT}, shields page at http://shields.localhost:${PORT}, home page at http://www.localhost:${PORT}  (cards from ${UPSTREAM})`);
 });

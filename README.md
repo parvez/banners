@@ -7,6 +7,7 @@ serve several addresses:
 
 | Address | What it is | Code |
 |---|---|---|
+| [www.banners.sh](https://www.banners.sh) | Home page for everything here | `public/home` |
 | [gitreel.banners.sh](https://gitreel.banners.sh) | Animated story cards | `src/gitreel`, `public/gitreel` |
 | [shields.banners.sh](https://shields.banners.sh) | Profile view counter badge | `src/shields`, `public/shields` |
 
@@ -135,7 +136,7 @@ npm run dev         # the landing page at http://localhost:3000
 ```
 
 `npm run dev` serves the pages from this folder (shields is at
-http://shields.localhost:3000) and gets the cards from the live
+http://shields.localhost:3000, the home page at http://www.localhost:3000) and gets the cards from the live
 site, so it needs no GitHub token. Set `GITREEL_UPSTREAM` to use another copy.
 
 To look at cards in a browser, render samples and screenshot them (needs Python
