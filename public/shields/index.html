@@ -4,24 +4,106 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>shields: badges for your GitHub profile</title>
-<meta name="description" content="Small live badges for your GitHub profile README.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta name="description" content="A profile view counter badge for your GitHub profile README.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
 <style>
-  :root { color-scheme: dark; --ink: #f5f2ea; --dim: #a9a6b8; --yellow: #fac151; --bg: #0e0d16; }
+  :root { color-scheme: dark; --ink: #f5f2ea; --dim: #a9a6b8; --yellow: #fac151; --bg: #0e0d16; --line: #2a2838; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width: 1040px; margin: 0 auto; padding: 56px 24px 72px; }
+  main { max-width: 760px; margin: 0 auto; padding: 56px 24px 72px; }
   h1 { font-size: 44px; line-height: 1.1; margin: 0 0 12px; letter-spacing: -0.02em; }
   h1 span { color: var(--yellow); }
+  h2 { font-size: 22px; margin: 44px 0 10px; }
   p { color: var(--dim); margin: 0 0 14px; max-width: 70ch; }
   a { color: var(--yellow); }
+  .builder { border: 1px solid var(--line); border-radius: 22px; padding: 22px 24px; margin: 32px 0 0; background: #12111b; }
+  .builder h2 { margin: 0 0 14px; }
+  .show { display: flex; align-items: center; justify-content: center; min-height: 96px; border-radius: 14px; background: #1a1826; margin: 0 0 6px; padding: 16px; }
+  .show img { height: 30px; max-width: 100%; }
+  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px 18px; margin: 18px 0 0; }
+  label { display: block; font-size: 15px; }
+  label input { display: block; width: 100%; margin-top: 6px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: #15141f; color: var(--ink); font: inherit; }
+  label input[type=color] { height: 47px; padding: 6px; cursor: pointer; }
+  .link-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 22px 0 8px; }
+  .link-head p { margin: 0; color: var(--ink); font-size: 15px; }
+  button { padding: 8px 16px; border-radius: 10px; border: 0; background: var(--yellow); color: #1a1408; font: 600 15px system-ui, sans-serif; cursor: pointer; }
+  pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; background: #15141f; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; font: 14px/1.5 ui-monospace, "SFMono-Regular", Menlo, monospace; }
+  .note { font-size: 14px; margin: 6px 0 0; }
+  .error { color: #ff9b9b; }
+  footer { margin-top: 56px; color: var(--dim); font-size: 14px; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Small badges, <span>live numbers.</span></h1>
-  <p>Badges for your GitHub profile README. The first one, a profile view counter, is on its way.</p>
-  <p>Until then, try <a href="https://gitreel.banners.sh">gitreel</a>, an animated story of your GitHub life.</p>
+  <h1>Count your <span>profile views.</span></h1>
+  <p>A small badge for your GitHub profile README that goes up each time someone opens your profile. No sign-up: put your name in the link and it starts counting.</p>
+
+  <section class="builder" aria-labelledby="build-title">
+    <h2 id="build-title">Build your badge</h2>
+    <div class="show"><img id="preview" src="/views/parvez?sample=1" alt="Sample badge"></div>
+    <p class="note">This is a sample number. Looking at it here doesn't add a view.</p>
+    <div class="fields">
+      <label>GitHub user name <input id="user" placeholder="YOUR-NAME" autocomplete="off" spellcheck="false" maxlength="40"></label>
+      <label>Label <input id="label" value="Profile views" maxlength="40" autocomplete="off"></label>
+      <label>Color <input id="color" type="color" value="#fac151"></label>
+      <label>Start from <input id="base" inputmode="numeric" placeholder="0" maxlength="12" autocomplete="off"></label>
+    </div>
+    <p class="note error" id="error" role="alert" hidden></p>
+    <p class="note">Moving from another counter? Put its number in "Start from".</p>
+    <div class="link-head"><p>For your README</p><button type="button" id="copy">Copy</button></div>
+    <pre id="snippet"></pre>
+  </section>
+
+  <h2>Good to know</h2>
+  <p>It counts page loads, not people. GitHub loads the image for each visitor, so the badge never sees who they are. Only your user name and a number are stored.</p>
+
+  <footer>Open source on <a href="https://github.com/parvez/banners">GitHub</a>. See also <a href="https://gitreel.banners.sh">gitreel</a>, an animated story of your GitHub life.</footer>
 </main>
+<script>
+  (function () {
+    var LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/;
+    function $(id) { return document.getElementById(id); }
+    var timer = null;
+
+    function update() {
+      var name = $("user").value.trim().replace(/^@/, "");
+      var base = $("base").value.trim().replace(/,/g, "");
+      var label = $("label").value.trim();
+      var color = $("color").value.replace("#", "").toLowerCase();
+      var badName = name !== "" && !LOGIN.test(name);
+      var badBase = base !== "" && !/^\d{1,12}$/.test(base);
+      $("error").hidden = !(badName || badBase);
+      $("error").textContent = badName ? "That isn't a valid GitHub user name." : badBase ? "\"Start from\" needs to be a whole number." : "";
+      if (badName || badBase) return;
+
+      // The link only carries what differs from the defaults in src/shields.
+      var parts = [];
+      if (color !== "fac151") parts.push("color=" + color);
+      if (label && label !== "Profile views") parts.push("label=" + encodeURIComponent(label).replace(/[()]/g, function (c) { return c === "(" ? "%28" : "%29"; }));
+      if (Number(base)) parts.push("base=" + Number(base));
+      var query = parts.length ? "?" + parts.join("&") : "";
+      $("snippet").textContent = "![Profile views](https://shields.banners.sh/views/" + (name || "YOUR-NAME") + query + ")";
+      clearTimeout(timer);
+      timer = setTimeout(function () { $("preview").src = "/views/" + (name || "parvez") + "?" + parts.concat("sample=1").join("&"); }, 250);
+    }
+    ["user", "label", "color", "base"].forEach(function (id) { $(id).addEventListener("input", update); });
+
+    $("copy").addEventListener("click", function () {
+      var b = $("copy");
+      function say(t) { b.textContent = t; setTimeout(function () { b.textContent = "Copy"; }, 1500); }
+      function select() {
+        var r = document.createRange();
+        r.selectNodeContents($("snippet"));
+        var s = window.getSelection();
+        s.removeAllRanges();
+        s.addRange(r);
+        say("Press Ctrl+C");
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText($("snippet").textContent).then(function () { say("Copied"); }, select);
+      else select();
+    });
+    update();
+  })();
+</script>
 </body>
 </html>

@@ -1,3 +1,4 @@
+import { isValidLogin } from "../shared/login.js";
 import { validZone } from "./compute.js";
 import { CHAPTER_IDS, type ChapterId } from "./types.js";
 
@@ -12,11 +13,7 @@ export interface StoryOptions {
   avatar: boolean;
 }
 
-const LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/;
-
-export function isValidLogin(s: string): boolean {
-  return LOGIN.test(s);
-}
+export { isValidLogin };
 
 function isChapter(s: string): s is ChapterId {
   return (CHAPTER_IDS as readonly string[]).includes(s);

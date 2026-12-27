@@ -49,6 +49,12 @@ describe("which site each address shows", () => {
   });
 });
 
+describe("the view counter", () => {
+  it.each(["shields.banners.sh", ...GITREEL])("answers on %s", (host) => {
+    expect(route(host, "/views/parvez")).toBe("/api/views?user=parvez");
+  });
+});
+
 describe("links people already use in their READMEs", () => {
   it.each(GITREEL)("still work on %s", (host) => {
     expect(route(host, "/story/parvez")).toBe("/api/story?user=parvez");

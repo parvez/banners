@@ -7,10 +7,12 @@
  *
  * Serves public/ from this folder and forwards card and data requests
  * (/story, /stats, /api) to the live site, or to GITREEL_UPSTREAM if set.
+ * Badges (/views) are drawn here, without a database.
  */
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, join, normalize, sep } from "node:path";
+import { handleViews } from "../src/shields/views.js";
 
 const PORT = Number(process.env.PORT ?? 3000);
 const UPSTREAM = (process.env.GITREEL_UPSTREAM ?? "https://gitreel.banners.sh").replace(/\/$/, "");
@@ -24,6 +26,11 @@ const server = createServer(async (req, res) => {
   // Which site's page to show, like the host rules in vercel.json.
   const site = (req.headers.host ?? "").startsWith("shields.") ? "shields" : "gitreel";
   try {
+    if (url.pathname.startsWith("/views/")) {
+      const r = await handleViews(new Request(url, { method: req.method }), { counter: null, allowedUsers: null });
+      res.writeHead(r.status, Object.fromEntries(r.headers)).end(await r.text());
+      return;
+    }
     if (FORWARD.test(url.pathname)) {
       const up = await fetch(UPSTREAM + url.pathname + url.search, { signal: AbortSignal.timeout(40_000) });
       const headers: Record<string, string> = {};
