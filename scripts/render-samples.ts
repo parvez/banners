@@ -7,9 +7,9 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { compute } from "../src/compute.js";
-import { renderChapter, renderStory } from "../src/svg/render.js";
-import type { RawData, Stats } from "../src/types.js";
+import { compute } from "../src/gitreel/compute.js";
+import { renderChapter, renderStory } from "../src/gitreel/svg/render.js";
+import type { RawData, Stats } from "../src/gitreel/types.js";
 
 const [input, out, tz] = process.argv.slice(2);
 if (!input || !out) {

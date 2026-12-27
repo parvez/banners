@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { memoryKV } from "../src/cache.js";
-import { handleHealth, handleStats, handleStory, type Deps } from "../src/handler.js";
+import { memoryKV } from "../../src/gitreel/cache.js";
+import { handleHealth, handleStats, handleStory, type Deps } from "../../src/gitreel/handler.js";
 import { fakeGitHub, type FakeOptions } from "./fake-github.js";
 
 const TOKEN = "ghp_secret_test_token";

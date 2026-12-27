@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compact, hourLabel, monthDayYear, nf, plural } from "../src/format.js";
+import { compact, hourLabel, monthDayYear, nf, plural } from "../../src/gitreel/format.js";
 
 describe("format", () => {
   it("groups thousands", () => {

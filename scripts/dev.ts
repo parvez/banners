@@ -1,7 +1,8 @@
 /**
- * Try the landing page locally without a GitHub token.
+ * Try the pages locally without a GitHub token.
  *
- *   npm run dev            # http://localhost:3000
+ *   npm run dev            # gitreel: http://localhost:3000
+ *                          # shields: http://shields.localhost:3000
  *   PORT=4000 npm run dev
  *
  * Serves public/ from this folder and forwards card and data requests
@@ -20,6 +21,8 @@ const PASS = ["content-type", "cache-control", "content-security-policy", "x-con
 
 const server = createServer(async (req, res) => {
   const url = new URL(req.url ?? "/", "http://localhost");
+  // Which site's page to show, like the host rules in vercel.json.
+  const site = (req.headers.host ?? "").startsWith("shields.") ? "shields" : "gitreel";
   try {
     if (FORWARD.test(url.pathname)) {
       const up = await fetch(UPSTREAM + url.pathname + url.search, { signal: AbortSignal.timeout(40_000) });
@@ -32,7 +35,7 @@ const server = createServer(async (req, res) => {
       console.log(`${up.status} ${url.pathname}${url.search} (from ${UPSTREAM})`);
       return;
     }
-    const file = normalize(join(PUBLIC, url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname)));
+    const file = normalize(join(PUBLIC, url.pathname === "/" ? `${site}/index.html` : decodeURIComponent(url.pathname)));
     if (!file.startsWith(PUBLIC + sep)) {
       res.writeHead(403).end("Forbidden");
       return;
@@ -47,5 +50,5 @@ const server = createServer(async (req, res) => {
 });
 
 server.listen(PORT, "127.0.0.1", () => {
-  console.log(`gitreel page at http://localhost:${PORT}  (cards from ${UPSTREAM})`);
+  console.log(`gitreel page at http://localhost:${PORT}, shields page at http://shields.localhost:${PORT}  (cards from ${UPSTREAM})`);
 });

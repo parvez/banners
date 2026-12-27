@@ -1,4 +1,4 @@
-"""Build src/svg/fonts.generated.ts from the fontsource WOFF2 files.
+"""Build src/gitreel/svg/fonts.generated.ts from the fontsource WOFF2 files.
 
 Dev-time only; the generated file is committed, so deploying needs no Python.
 
@@ -96,7 +96,7 @@ def build(root: Path) -> str:
 
 if __name__ == "__main__":
     src = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
-    target = Path(__file__).resolve().parent.parent / "src" / "svg" / "fonts.generated.ts"
+    target = Path(__file__).resolve().parent.parent / "src" / "gitreel" / "svg" / "fonts.generated.ts"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(build(src))
     print(f"wrote {target}", file=sys.stderr)

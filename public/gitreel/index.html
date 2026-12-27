@@ -105,14 +105,14 @@
       <button type="button" id="copy">Copy</button>
     </div>
     <pre id="snippet">&lt;img src="https://gitreel.banners.sh/story/parvez" alt="My GitHub story" width="840"&gt;</pre>
-    <p class="note">To change the order the chapters play in, edit <code>chapters=</code> in the link. The <a href="https://github.com/parvez/gitreel#readme">README</a> lists every option.</p>
+    <p class="note">To change the order the chapters play in, edit <code>chapters=</code> in the link. The <a href="https://github.com/parvez/banners#readme">README</a> lists every option.</p>
   </section>
 
   <h2>Privacy</h2>
   <p>gitreel reads only public GitHub data, at most about once a day, and keeps nothing else. Cards are plain images with no scripts.</p>
 
   <footer>
-    Open source on <a href="https://github.com/parvez/gitreel">GitHub</a> (<a href="https://github.com/parvez/gitreel/blob/main/LICENSE">MIT</a>). Inspired by <a href="https://github.com/nikhils4/github-unwrapped">GitHub Unwrapped</a>.
+    Open source on <a href="https://github.com/parvez/banners">GitHub</a> (<a href="https://github.com/parvez/banners/blob/main/LICENSE">MIT</a>). Inspired by <a href="https://github.com/nikhils4/github-unwrapped">GitHub Unwrapped</a>.
   </footer>
 </main>
 <script>
@@ -153,7 +153,7 @@
       if (loading) settle("Couldn't load @" + name + "'s story. Try again in a minute.");
     });
 
-    // Live options. Server defaults (src/params.ts): every chapter in this order,
+    // Live options. Server defaults (src/gitreel/params.ts): every chapter in this order,
     // the summary as poster (else the last chapter played), each commit's own
     // time zone, no profile picture. The link only carries what differs.
     var CHAPTERS = ["beginning", "crown-jewel", "languages", "clock", "this-year", "summary"];

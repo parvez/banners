@@ -31,7 +31,7 @@ function headers(token: string): Record<string, string> {
     authorization: `bearer ${token}`,
     accept: "application/vnd.github+json",
     "x-github-api-version": "2022-11-28",
-    "user-agent": "gitreel (+https://github.com/parvez/gitreel)",
+    "user-agent": "gitreel (+https://github.com/parvez/banners)",
   };
 }
 

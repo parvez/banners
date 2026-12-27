@@ -1,9 +1,9 @@
 import { DOMParser } from "@xmldom/xmldom";
 import { describe, expect, it } from "vitest";
-import { compute } from "../src/compute.js";
-import { renderChapter, renderMessage, renderStory } from "../src/svg/render.js";
-import { measure, wrapText } from "../src/svg/text.js";
-import { CHAPTER_IDS, type RawData } from "../src/types.js";
+import { compute } from "../../src/gitreel/compute.js";
+import { renderChapter, renderMessage, renderStory } from "../../src/gitreel/svg/render.js";
+import { measure, wrapText } from "../../src/gitreel/svg/text.js";
+import { CHAPTER_IDS, type RawData } from "../../src/gitreel/types.js";
 import parvez from "./fixtures/raw-parvez.json" with { type: "json" };
 import newbie from "./fixtures/raw-new.json" with { type: "json" };
 

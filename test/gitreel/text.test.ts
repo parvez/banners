@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { FONTS } from "../src/svg/fonts.generated.js";
-import { esc, fitSize, fitText, measure } from "../src/svg/text.js";
+import { FONTS } from "../../src/gitreel/svg/fonts.generated.js";
+import { esc, fitSize, fitText, measure } from "../../src/gitreel/svg/text.js";
 
 describe("esc", () => {
   it("escapes XML special characters", () => {
