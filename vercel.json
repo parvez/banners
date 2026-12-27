@@ -8,6 +8,7 @@
   "rewrites": [
     { "source": "/", "has": [{ "type": "host", "value": "shields.banners.sh" }], "destination": "/shields/index.html" },
     { "source": "/", "destination": "/gitreel/index.html" },
+    { "source": "/views/:user", "destination": "/api/views?user=:user" },
     { "source": "/story/:user", "destination": "/api/story?user=:user" },
     { "source": "/stats/:user", "destination": "/api/stats?user=:user" },
     { "source": "/api/story/:user", "destination": "/api/story?user=:user" },
@@ -23,7 +24,7 @@
       ]
     },
     {
-      "source": "/((?!api/|story/|stats/).*)",
+      "source": "/((?!api/|story/|stats/|views/).*)",
       "headers": [
         { "key": "X-Frame-Options", "value": "DENY" },
         { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'; object-src 'none'; base-uri 'none'" },

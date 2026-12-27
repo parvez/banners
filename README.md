@@ -8,10 +8,39 @@ serve several addresses:
 | Address | What it is | Code |
 |---|---|---|
 | [gitreel.banners.sh](https://gitreel.banners.sh) | Animated story cards | `src/gitreel`, `public/gitreel` |
-| [shields.banners.sh](https://shields.banners.sh) | Badges (the first one is on its way) | `public/shields` |
+| [shields.banners.sh](https://shields.banners.sh) | Profile view counter badge | `src/shields`, `public/shields` |
 
 The host rules in `vercel.json` decide which page an address shows. Any other
 address, such as a preview, shows gitreel. `test/routing.test.ts` checks them.
+
+## shields
+
+A badge that counts views of your GitHub profile. Paste this into your profile
+README with your own user name, or build one at
+[shields.banners.sh](https://shields.banners.sh):
+
+```md
+![Profile views](https://shields.banners.sh/views/YOUR-NAME)
+```
+
+| Option | Example | What it does |
+|---|---|---|
+| `color` | `color=1a3a8f` | Hex code, or `yellow`, `green`, `blue`, `red`, `orange`, `purple`, `pink`, `grey`. |
+| `label` | `label=Visitors` | The text on the left, up to 40 characters. |
+| `base` | `base=1200` | Added to the count. Handy when moving from another counter. |
+| `sample` | `sample=1` | Shows a made-up number and counts nothing. |
+
+It counts page loads, not people, and stores only a user name and a number.
+Anyone can open a badge's link, so treat the number as a bit of fun.
+
+The numbers live in Upstash Redis, at one command per view. Views of a badge
+that arrive together share a command, and past 120 views a minute an instance
+shows the last number without counting. If the database is missing or fails,
+the badge shows a dash. Only production counts; previews never do.
+
+To run your own, connect an Upstash Redis database to your Vercel project
+(it sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`). Optional: set
+`SHIELDS_USERS` (comma-separated user names) to count only those people.
 
 ## gitreel
 

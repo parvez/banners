@@ -1,4 +1,5 @@
 import { getCache } from "@vercel/functions";
+import { namesFromEnv } from "../shared/login.js";
 import type { KV } from "./cache.js";
 import type { Deps } from "./handler.js";
 
@@ -9,15 +10,11 @@ export function defaultDeps(): Deps {
     get: (key) => cache.get(key),
     set: (key, value, { ttl }) => cache.set(key, value, { ttl, name: key.split(":")[0] }),
   };
-  const allowed = (process.env.ALLOWED_USERS ?? "")
-    .split(",")
-    .map((s) => s.trim().toLowerCase())
-    .filter(Boolean);
   return {
     token: process.env.GITHUB_TOKEN || undefined,
     fetch: globalThis.fetch.bind(globalThis),
     kv,
     now: () => new Date(),
-    allowedUsers: allowed.length ? allowed : null,
+    allowedUsers: namesFromEnv(process.env.ALLOWED_USERS),
   };
 }
