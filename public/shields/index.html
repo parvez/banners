@@ -18,8 +18,11 @@
   a { color: var(--yellow); }
   .builder { border: 1px solid var(--line); border-radius: 22px; padding: 22px 24px; margin: 32px 0 0; background: #12111b; }
   .builder h2 { margin: 0 0 14px; }
-  .show { display: flex; align-items: center; justify-content: center; min-height: 96px; border-radius: 14px; background: #1a1826; margin: 0 0 6px; padding: 16px; }
-  .show img { height: 30px; max-width: 100%; }
+  .show { border: 1px solid var(--line); border-radius: 14px; background: #1a1826; margin: 0 0 6px; overflow: hidden; }
+  .show header { padding: 10px 18px; border-bottom: 1px solid var(--line); color: var(--dim); font: 14px ui-monospace, "SFMono-Regular", Menlo, monospace; overflow-wrap: anywhere; }
+  .show div { padding: 18px; }
+  .show strong { display: block; font-size: 22px; margin: 0 0 10px; }
+  .show img { display: block; height: 24px; max-width: 100%; }
   .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px 18px; margin: 18px 0 0; }
   label { display: block; font-size: 15px; }
   label input { display: block; width: 100%; margin-top: 6px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: #15141f; color: var(--ink); font: inherit; }
@@ -40,8 +43,14 @@
 
   <section class="builder" aria-labelledby="build-title">
     <h2 id="build-title">Build your badge</h2>
-    <div class="show"><img id="preview" src="/views/parvez?sample=1" alt="Sample badge"></div>
-    <p class="note">This is a sample number. Looking at it here doesn't add a view.</p>
+    <div class="show">
+      <header><span id="who">YOUR-NAME</span> / README.md</header>
+      <div>
+        <strong>Hi there 👋</strong>
+        <img id="preview" src="/views/parvez?sample=1" alt="Sample badge">
+      </div>
+    </div>
+    <p class="note" id="about">This is a sample number. Enter your name to see your own.</p>
     <div class="fields">
       <label>GitHub user name <input id="user" placeholder="YOUR-NAME" autocomplete="off" spellcheck="false" maxlength="40"></label>
       <label>Label <input id="label" value="Profile views" maxlength="40" autocomplete="off"></label>
@@ -84,7 +93,13 @@
       var query = parts.length ? "?" + parts.join("&") : "";
       $("snippet").textContent = "![Profile views](https://shields.banners.sh/views/" + encodeURIComponent(name || "YOUR-NAME") + query + ")";
       clearTimeout(timer);
-      timer = setTimeout(function () { $("preview").src = "/views/" + encodeURIComponent(name || "parvez") + "?" + parts.concat("sample=1").join("&"); }, 250);
+      // peek shows the real count without adding a view. It reads the database, so wait until typing stops.
+      timer = setTimeout(function () {
+        $("who").textContent = name || "YOUR-NAME";
+        $("about").textContent = name ? "This is @" + name + "'s count right now. Looking at it here doesn't add a view." : "This is a sample number. Enter your name to see your own.";
+        $("preview").alt = name ? name + "'s badge" : "Sample badge";
+        $("preview").src = "/views/" + encodeURIComponent(name || "parvez") + "?" + parts.concat(name ? "peek=1" : "sample=1").join("&");
+      }, 600);
     }
     ["user", "label", "color", "base"].forEach(function (id) { $(id).addEventListener("input", update); });
 

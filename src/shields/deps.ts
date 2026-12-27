@@ -1,5 +1,5 @@
 import { namesFromEnv } from "../shared/login.js";
-import { createCounter, upstashAdd } from "./counter.js";
+import { createCounter, upstashAdd, upstashRead } from "./counter.js";
 import type { ViewsDeps } from "./views.js";
 
 let deps: ViewsDeps | null = null;
@@ -10,8 +10,9 @@ export function defaultViewsDeps(): ViewsDeps {
   const { KV_REST_API_URL: url, KV_REST_API_TOKEN: token, VERCEL_ENV, SHIELDS_USERS } = process.env;
   // Previews must never change the real numbers, even if someone gives them the keys.
   const live = url && token && VERCEL_ENV !== "preview" && VERCEL_ENV !== "development";
+  const db = live ? { url, token, fetch: (u: string, init: RequestInit) => fetch(u, init) } : null;
   deps = {
-    counter: live ? createCounter({ add: upstashAdd({ url, token, fetch: (u, init) => fetch(u, init) }) }) : null,
+    counter: db ? createCounter({ add: upstashAdd(db), read: upstashRead(db) }) : null,
     allowedUsers: namesFromEnv(SHIELDS_USERS),
   };
   return deps;

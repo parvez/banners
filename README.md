@@ -30,6 +30,7 @@ README with your own user name, or build one at
 | `label` | `label=Visitors` | The text on the left, up to 40 characters. |
 | `base` | `base=1200` | Added to the count. Handy when moving from another counter. |
 | `sample` | `sample=1` | Shows a made-up number and counts nothing. |
+| `peek` | `peek=1` | Shows the real number and counts nothing. |
 
 It counts page loads, not people, and stores only a user name and a number.
 Anyone can open a badge's link, so treat the number as a bit of fun.
