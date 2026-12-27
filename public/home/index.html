@@ -72,7 +72,7 @@
       <header><span id="who">parvez</span> / README.md</header>
       <div>
         <strong>Hi there 👋</strong>
-        <img class="badge" src="/views/parvez?sample=1" alt="Sample view counter badge">
+        <img class="badge" id="badge" src="/views/parvez?sample=1" alt="Sample view counter badge">
         <img class="card" id="card" src="/story/parvez" width="840" height="420" alt="parvez's GitHub story">
       </div>
     </div>
@@ -99,7 +99,7 @@
   (function () {
     var LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/;
     function $(id) { return document.getElementById(id); }
-    var card = $("card"), note = $("note"), name = "parvez";
+    var card = $("card"), badge = $("badge"), note = $("note"), name = "parvez";
     $("form").addEventListener("submit", function (e) {
       e.preventDefault();
       var typed = $("user").value.trim().replace(/^@/, "") || "parvez";
@@ -107,6 +107,9 @@
       name = typed;
       var src = "/story/" + encodeURIComponent(name);
       $("who").textContent = name;
+      // peek shows the real count without adding a view.
+      badge.src = "/views/" + encodeURIComponent(name) + "?peek=1";
+      badge.alt = name + "'s profile view count";
       card.alt = name + "'s GitHub story";
       if (card.getAttribute("src") === src) { note.textContent = ""; return; }
       note.textContent = "Reading @" + name + "'s public history. The first time can take 20 seconds.";

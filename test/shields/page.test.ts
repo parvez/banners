@@ -11,7 +11,7 @@ const get = (id: string) => document.getElementById(id)! as HTMLInputElement & H
 function type(id: string, value: string) {
   get(id).value = value;
   get(id).dispatchEvent(new Event("input", { bubbles: true }));
-  vi.advanceTimersByTime(300);
+  vi.advanceTimersByTime(700);
 }
 
 beforeEach(() => {
@@ -34,11 +34,18 @@ describe("badge builder", () => {
     expect(get("snippet").textContent).toBe("![Profile views](https://shields.banners.sh/views/parvez?color=1a3a8f&label=Seen%20%28total%29&base=1200)");
   });
 
-  it("only ever previews a sample, so building a badge adds no views", () => {
+  it("previews a sample, then the visitor's own count, without adding views", () => {
     expect(get("preview").getAttribute("src")).toContain("sample=1");
-    type("user", "parvez");
-    expect(get("preview").getAttribute("src")).toBe("/views/parvez?sample=1");
-    expect(get("snippet").textContent).not.toContain("sample");
+    type("user", "@octocat");
+    expect(get("preview").getAttribute("src")).toBe("/views/octocat?peek=1");
+    expect(get("who").textContent).toBe("octocat");
+    expect(get("about").textContent).toContain("@octocat's count");
+    type("base", "1200");
+    expect(get("preview").getAttribute("src")).toBe("/views/octocat?base=1200&peek=1");
+    expect(get("snippet").textContent).not.toMatch(/sample|peek/);
+    type("user", "");
+    expect(get("preview").getAttribute("src")).toContain("sample=1");
+    expect(get("who").textContent).toBe("YOUR-NAME");
   });
 
   it("explains a wrong name or number and keeps the last good link", () => {

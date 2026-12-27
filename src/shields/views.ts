@@ -3,7 +3,7 @@ import { parseColor, renderBadge } from "./badge.js";
 
 export interface ViewsDeps {
   /** null when there is no database: the badge shows a dash. */
-  counter: { hit(name: string): Promise<number> } | null;
+  counter: { hit(name: string): Promise<number>; peek(name: string): Promise<number> } | null;
   /** When set, only these logins (lower-case) are counted. */
   allowedUsers: string[] | null;
 }
@@ -32,7 +32,7 @@ function labelFrom(given: string | null): string {
   return [...label].slice(0, MAX_LABEL).join("") || "Profile views";
 }
 
-/** GET /views/NAME: counts one view of NAME's profile and shows the total. */
+/** GET /views/NAME: counts one view of NAME's profile and shows the total. With peek=1, only shows it. */
 export async function handleViews(req: Request, deps: ViewsDeps): Promise<Response> {
   const headers = {
     "content-type": "image/svg+xml; charset=utf-8",
@@ -56,9 +56,10 @@ export async function handleViews(req: Request, deps: ViewsDeps): Promise<Respon
   if (deps.allowedUsers && !deps.allowedUsers.includes(name.toLowerCase())) return badge("not available");
   if (!deps.counter) return badge(DASH);
   try {
-    return number(await deps.counter.hit(name.toLowerCase()));
+    const login = name.toLowerCase();
+    return number(await (q.get("peek") === "1" ? deps.counter.peek(login) : deps.counter.hit(login)));
   } catch (e) {
-    console.error("shields: view not counted:", (e as Error)?.name, (e as Error)?.message);
+    console.error("shields: count not available:", (e as Error)?.name, (e as Error)?.message);
     return badge(DASH);
   }
 }

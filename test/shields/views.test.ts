@@ -3,13 +3,14 @@ import { handleViews, type ViewsDeps } from "../../src/shields/views.js";
 
 function setup(over: Partial<ViewsDeps> = {}) {
   const hit = vi.fn(async (_name: string) => 1234);
-  const deps: ViewsDeps = { counter: { hit }, allowedUsers: null, ...over };
+  const peek = vi.fn(async (_name: string) => 56);
+  const deps: ViewsDeps = { counter: { hit, peek }, allowedUsers: null, ...over };
   const get = async (path: string, method = "GET") => {
     const res = await handleViews(new Request(`https://shields.banners.sh${path}`, { method }), deps);
     const text = await res.text();
     return { res, text, label: /aria-label="([^"]*)"/.exec(text)?.[1] };
   };
-  return { hit, get };
+  return { hit, peek, get };
 }
 
 describe("GET /views/NAME", () => {
@@ -56,6 +57,13 @@ describe("requests that must not count", () => {
     expect(hit).not.toHaveBeenCalled();
   });
 
+  it("peeks, which show the real number", async () => {
+    const { hit, peek, get } = setup();
+    expect((await get("/views/Parvez?peek=1&base=5")).label).toBe("Profile views: 61");
+    expect(peek).toHaveBeenCalledExactlyOnceWith("parvez");
+    expect(hit).not.toHaveBeenCalled();
+  });
+
   it("anything but GET", async () => {
     const { hit, get } = setup();
     expect((await get("/views/parvez", "HEAD")).res.status).toBe(200);
@@ -89,7 +97,7 @@ describe("when the database can't be used", () => {
   it("shows a dash if it fails", async () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
     const hit = vi.fn().mockRejectedValue(new Error("down"));
-    const { res, label } = await setup({ counter: { hit } }).get("/views/parvez");
+    const { res, label } = await setup({ counter: { hit, peek: hit } }).get("/views/parvez");
     expect(res.status).toBe(200);
     expect(label).toBe("Profile views: –");
     log.mockRestore();

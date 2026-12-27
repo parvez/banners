@@ -25,6 +25,19 @@ describe("home page", () => {
     for (const src of badges) expect(src).toContain("sample=1");
   });
 
+  it("shows a visitor's own view count, without adding a view", () => {
+    show("@octocat");
+    expect(get("badge").getAttribute("src")).toBe("/views/octocat?peek=1");
+    expect(get("badge").alt).toBe("octocat's profile view count");
+    show("parvez");
+    expect(get("badge").getAttribute("src")).toBe("/views/parvez?peek=1");
+  });
+
+  it("keeps the badge when the name isn't valid", () => {
+    show("not a name");
+    expect(get("badge").getAttribute("src")).toBe("/views/parvez?sample=1");
+  });
+
   it("links to every product", () => {
     const links = [...document.querySelectorAll("a")].map((a) => a.getAttribute("href"));
     expect(links).toContain("https://gitreel.banners.sh");
