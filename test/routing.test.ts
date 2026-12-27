@@ -38,6 +38,10 @@ describe("which site each address shows", () => {
     expect(route("shields.banners.sh", "/")).toBe("/shields/index.html");
   });
 
+  it("www.banners.sh shows the home page", () => {
+    expect(route("www.banners.sh", "/")).toBe("/home/index.html");
+  });
+
   it("only sends people to pages that exist", () => {
     for (const r of config.rewrites.filter((r) => r.destination.endsWith(".html"))) {
       expect(existsSync(resolve(process.cwd(), `public${r.destination}`)), r.destination).toBe(true);
@@ -50,13 +54,13 @@ describe("which site each address shows", () => {
 });
 
 describe("the view counter", () => {
-  it.each(["shields.banners.sh", ...GITREEL])("answers on %s", (host) => {
+  it.each(["www.banners.sh", "shields.banners.sh", ...GITREEL])("answers on %s", (host) => {
     expect(route(host, "/views/parvez")).toBe("/api/views?user=parvez");
   });
 });
 
 describe("links people already use in their READMEs", () => {
-  it.each(GITREEL)("still work on %s", (host) => {
+  it.each(["www.banners.sh", ...GITREEL])("still work on %s", (host) => {
     expect(route(host, "/story/parvez")).toBe("/api/story?user=parvez");
     expect(route(host, "/stats/parvez")).toBe("/api/stats?user=parvez");
     expect(route(host, "/api/story/parvez")).toBe("/api/story?user=parvez");
