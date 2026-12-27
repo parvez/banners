@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { compute } from "../src/compute.js";
-import type { RawData } from "../src/types.js";
+import { compute } from "../../src/gitreel/compute.js";
+import type { RawData } from "../../src/gitreel/types.js";
 import parvez from "./fixtures/raw-parvez.json" with { type: "json" };
 import newbie from "./fixtures/raw-new.json" with { type: "json" };
 

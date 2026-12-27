@@ -1,8 +1,8 @@
 {
-  "name": "gitreel",
+  "name": "banners",
   "version": "0.1.0",
   "private": true,
-  "description": "An animated story card of your GitHub life, for your profile README.",
+  "description": "Live images for your GitHub profile README: gitreel story cards and shields.",
   "license": "MIT",
   "type": "module",
   "engines": {

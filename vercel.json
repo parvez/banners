@@ -6,6 +6,8 @@
     }
   },
   "rewrites": [
+    { "source": "/", "has": [{ "type": "host", "value": "shields.banners.sh" }], "destination": "/shields/index.html" },
+    { "source": "/", "destination": "/gitreel/index.html" },
     { "source": "/story/:user", "destination": "/api/story?user=:user" },
     { "source": "/stats/:user", "destination": "/api/stats?user=:user" },
     { "source": "/api/story/:user", "destination": "/api/story?user=:user" },

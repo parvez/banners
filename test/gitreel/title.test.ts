@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { coderTitle, type TitleInputs } from "../src/title.js";
+import { coderTitle, type TitleInputs } from "../../src/gitreel/title.js";
 
 const base: TitleInputs = {
   yearsOn: 17.2,

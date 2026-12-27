@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { isValidLogin, parseParams, userFromUrl } from "../src/params.js";
-import { CHAPTER_IDS } from "../src/types.js";
+import { isValidLogin, parseParams, userFromUrl } from "../../src/gitreel/params.js";
+import { CHAPTER_IDS } from "../../src/gitreel/types.js";
 
 const parse = (q: string) => parseParams(new URL(`https://x.test/api/story?${q}`));
 

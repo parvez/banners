@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // Loads the landing page's body into happy-dom and runs its own inline script,
 // so the page can be tested the way a visitor uses it.
 
-const html = readFileSync(resolve(process.cwd(), "public/index.html"), "utf8");
+const html = readFileSync(resolve(process.cwd(), "public/gitreel/index.html"), "utf8");
 const parsed = new DOMParser().parseFromString(html, "text/html");
 const scriptEl = parsed.querySelector("script")!;
 const script = scriptEl.textContent!;

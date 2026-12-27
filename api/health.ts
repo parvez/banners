@@ -1,5 +1,5 @@
-import { defaultDeps } from "../src/deps.js";
-import { handleHealth } from "../src/handler.js";
+import { defaultDeps } from "../src/gitreel/deps.js";
+import { handleHealth } from "../src/gitreel/handler.js";
 
 /** GET /api/health — how much of the GitHub API budget is left. No secrets. */
 export default {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fetchNewestId, fetchUser, GitHubError } from "../src/github.js";
+import { fetchNewestId, fetchUser, GitHubError } from "../../src/gitreel/github.js";
 import { fakeGitHub } from "./fake-github.js";
 
 const TOKEN = "ghp_secret_test_token";
