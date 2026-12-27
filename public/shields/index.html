@@ -78,13 +78,13 @@
 
       // The link only carries what differs from the defaults in src/shields.
       var parts = [];
-      if (color !== "fac151") parts.push("color=" + color);
+      if (color !== "fac151") parts.push("color=" + encodeURIComponent(color));
       if (label && label !== "Profile views") parts.push("label=" + encodeURIComponent(label).replace(/[()]/g, function (c) { return c === "(" ? "%28" : "%29"; }));
       if (Number(base)) parts.push("base=" + Number(base));
       var query = parts.length ? "?" + parts.join("&") : "";
-      $("snippet").textContent = "![Profile views](https://shields.banners.sh/views/" + (name || "YOUR-NAME") + query + ")";
+      $("snippet").textContent = "![Profile views](https://shields.banners.sh/views/" + encodeURIComponent(name || "YOUR-NAME") + query + ")";
       clearTimeout(timer);
-      timer = setTimeout(function () { $("preview").src = "/views/" + (name || "parvez") + "?" + parts.concat("sample=1").join("&"); }, 250);
+      timer = setTimeout(function () { $("preview").src = "/views/" + encodeURIComponent(name || "parvez") + "?" + parts.concat("sample=1").join("&"); }, 250);
     }
     ["user", "label", "color", "base"].forEach(function (id) { $(id).addEventListener("input", update); });
 
